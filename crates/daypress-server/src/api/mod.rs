@@ -318,6 +318,11 @@ fn daypress_v1_routes() -> Router<Database> {
             axum::routing::post(analyze_import_handler)
                 .layer(axum::extract::DefaultBodyLimit::max(200 * 1024 * 1024)),
         )
+        // Canvas Studio saved presets
+        .route(
+            "/canvas-presets",
+            get(get_canvas_presets).put(put_canvas_presets),
+        )
         // Visual Builder Layout API (Hybrid Wasm / JSON schema)
         .route(
             "/layout/{id}",
