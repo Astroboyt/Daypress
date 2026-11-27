@@ -271,6 +271,7 @@ pub fn create_app(database: Database) -> Router {
         .route("/d-admin/post-new", get(handle_admin_post_new))
         .route("/d-admin/post", get(handle_admin_post_new))
         .route("/d-admin/builder", get(handle_admin_builder))
+        .route("/d-admin/canvas", get(handle_admin_canvas))
         .route("/d-admin/studio", get(handle_admin_builder))
         .route("/studio", get(handle_admin_builder))
         .route("/d-admin/edit-tags", get(handle_admin_tags))

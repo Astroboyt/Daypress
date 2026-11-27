@@ -1311,7 +1311,9 @@ fn admin_path_allowed(path: &str, user: &AuthUser) -> bool {
         "/d-admin/edit-tags" => user.can_manage_categories(),
         "/d-admin/edit-comments" => user.can_moderate_comments(),
         "/d-admin" | "/d-admin/index" | "/d-admin/edit" | "/d-admin/post-new" | "/d-admin/post"
-        | "/d-admin/builder" | "/d-admin/studio" | "/studio" => user.can_edit_content(),
+        | "/d-admin/builder" | "/d-admin/canvas" | "/d-admin/studio" | "/studio" => {
+            user.can_edit_content()
+        }
         _ => false,
     }
 }

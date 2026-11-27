@@ -3,6 +3,7 @@
 //! Modularized into focused handler groups:
 //! * [`public_ssr`]: Front-page, single post/page, category/tag/author archives, search, `sitemap.xml`, and `robots.txt`.
 //! * [`admin_pages`]: Dashboard, Posts, Visual Studio Builder, Media, Users, and Comments screens.
+//! * [`admin_canvas`]: Canvas Studio, the standalone freeform page editor.
 //! * [`admin_onboarding`]: First-run onboarding wizard, Getting Started AI Agent screen, and Login/Logout.
 //! * [`admin_actions`]: Customizer, Menus, Widgets, Theme Editor, WXR/JSON Export, GDPR Privacy, and Options persistence.
 //! * [`native_modules`]: Cookieless Analytics, SEO & 301 Redirects, Declarative Forms, SQLite Hot Backups, and Plugin SDK.
@@ -11,6 +12,7 @@
 //! * [`scheduled_posts`]: Middleware that publishes scheduled posts once their date passes.
 
 pub mod admin_actions;
+pub mod admin_canvas;
 pub mod admin_extra;
 pub mod admin_onboarding;
 pub mod admin_pages;
@@ -27,6 +29,7 @@ pub mod seo_feeds;
 pub mod taxonomy_archive_render;
 
 pub use admin_actions::*;
+pub use admin_canvas::*;
 pub use admin_extra::*;
 pub use admin_pages::*;
 pub use archives_ssr::*;

@@ -221,7 +221,7 @@ pub fn render_posts_view_with_matrix(
             )
         } else {
             format!(
-                r##"<a href="{edit_link}">Edit</a> | <a href="#" onclick="openQuickEditRow({id}); return false;">Quick Edit</a> | <a href="#" onclick="trashPostRow({id}); return false;" class="trash-action">Trash</a> | <a href="{view_link}" target="_blank">View</a> | <a href="/d-admin/builder?post={id}" style="font-weight: 500;">Edit with DayStudio</a> | <a href="#" onclick="duplicatePostRow({id}); return false;">Duplicate</a>"##,
+                r##"<a href="{edit_link}">Edit</a> | <a href="#" onclick="openQuickEditRow({id}); return false;">Quick Edit</a> | <a href="#" onclick="trashPostRow({id}); return false;" class="trash-action">Trash</a> | <a href="{view_link}" target="_blank">View</a> | <a href="/d-admin/builder?post={id}" style="font-weight: 500;">Edit with DayStudio</a> | <a href="/d-admin/canvas?post={id}">Canvas Studio</a> | <a href="#" onclick="duplicatePostRow({id}); return false;">Duplicate</a>"##,
                 id = p.id,
                 edit_link = edit_link,
                 view_link = view_link

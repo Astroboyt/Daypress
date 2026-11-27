@@ -1,5 +1,6 @@
 pub mod appearance;
 pub mod builder;
+pub mod canvas_studio;
 pub mod comments;
 pub mod content_model;
 pub mod dashboard;
@@ -19,6 +20,7 @@ pub mod users;
 
 pub use appearance::*;
 pub use builder::*;
+pub use canvas_studio::*;
 pub use comments::*;
 pub use content_model::*;
 pub use dashboard::*;
