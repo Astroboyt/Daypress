@@ -22,6 +22,13 @@ impl From<NodeKindRepr> for NodeKind {
                 wrap,
                 basis,
             },
+            NodeKindRepr::Canvas {
+                design_width,
+                mobile_stack,
+            } => NodeKind::Canvas {
+                design_width,
+                mobile_stack,
+            },
             NodeKindRepr::Heading { text, level } => NodeKind::Heading { text, level },
             NodeKindRepr::Text { content_html } => NodeKind::Text { content_html },
             NodeKindRepr::Image {

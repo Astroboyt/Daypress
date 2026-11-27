@@ -200,6 +200,8 @@ fn collect_fonts(styles: &StyleProperties, fonts: &mut Vec<&'static str>) {
 }
 
 fn collect_node_css(node: &DaypressNode, b: &mut CssBuckets, fonts: &mut Vec<&'static str>) {
+    let resolved = crate::render::canvas::resolve_canvas(node);
+    let node = resolved.as_ref().unwrap_or(node);
     let sel = selector_for(&node.id);
     let styles = &node.styles;
     collect_fonts(styles, fonts);

@@ -37,6 +37,12 @@ pub(crate) enum NodeKindRepr {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         basis: Option<String>,
     },
+    Canvas {
+        #[serde(default = "default_canvas_design_width")]
+        design_width: u32,
+        #[serde(default)]
+        mobile_stack: bool,
+    },
     Heading {
         #[serde(default)]
         text: String,

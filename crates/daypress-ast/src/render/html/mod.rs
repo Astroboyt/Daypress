@@ -44,6 +44,13 @@ fn data_attributes_html(node: &DaypressNode) -> String {
 
 /// Recursively compiles a DaypressNode and its descendants into semantic HTML5.
 pub fn render_node_to_html(node: &DaypressNode) -> String {
+    match crate::render::canvas::resolve_canvas(node) {
+        Some(resolved) => render_resolved_node(&resolved),
+        None => render_resolved_node(node),
+    }
+}
+
+fn render_resolved_node(node: &DaypressNode) -> String {
     let css = node.styles.to_css_style().replace('"', "'");
     let merged_classes = node.styles.merged_classes();
     let extra_cls = merged_classes.as_deref();

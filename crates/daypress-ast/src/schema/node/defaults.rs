@@ -5,6 +5,9 @@ use serde_json::Value;
 pub(crate) fn default_grid_columns() -> u8 {
     3
 }
+pub(crate) fn default_canvas_design_width() -> u32 {
+    1200
+}
 pub(crate) fn default_direction() -> String {
     "row".to_string()
 }

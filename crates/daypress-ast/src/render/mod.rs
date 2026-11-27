@@ -1,3 +1,4 @@
+pub mod canvas;
 pub mod css;
 pub mod forms;
 pub mod html;

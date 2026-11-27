@@ -59,6 +59,11 @@ pub(crate) fn render_basic(args: &RenderArgs) -> Option<String> {
             };
             let cls = with_extra_classes("dp-image", extra_cls);
             let safe_src = sanitize_media_url(src);
+            if safe_src.trim().is_empty() {
+                // No picture chosen yet: a wireframe box (light fill, thin cross) instead of a
+                // broken image.
+                return Some(empty_image_placeholder(&node.id, &cls, alt, style_attr));
+            }
             let img_tag = format!(
                 "<img id=\"{}\" src=\"{}\" alt=\"{}\"{} class=\"{}\"{} loading=\"lazy\" />",
                 escape_attr(&node.id),
@@ -174,4 +179,27 @@ pub(crate) fn render_basic(args: &RenderArgs) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// The wireframe shown for an Image that has no picture yet: a light box crossed corner to
+/// corner, labelled for screen readers with the alt text when there is one.
+pub(super) fn empty_image_placeholder(id: &str, cls: &str, alt: &str, style_attr: &str) -> String {
+    let label = if alt.trim().is_empty() {
+        "Image placeholder"
+    } else {
+        alt
+    };
+    format!(
+        "<div id=\"{}\" class=\"{} dp-image-empty\" role=\"img\" aria-label=\"{}\"{}>\
+<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" \
+style=\"display:block;width:100%;height:100%;min-height:120px;background:#eceef1\">\
+<rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"none\" stroke=\"#b9bdc6\" \
+stroke-width=\"1\" vector-effect=\"non-scaling-stroke\"/>\
+<path d=\"M0 0L100 100M100 0L0 100\" stroke=\"#b9bdc6\" stroke-width=\"1\" \
+vector-effect=\"non-scaling-stroke\"/></svg></div>",
+        escape_attr(id),
+        escape_attr(cls),
+        escape_attr(label),
+        style_attr
+    )
 }

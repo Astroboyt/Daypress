@@ -24,6 +24,15 @@ pub enum NodeKind {
         wrap: bool,
         basis: Option<String>,
     },
+    /// Freeform artboard: children are absolutely positioned by their
+    /// `styles.left` / `top` / `width` / `height` frames, authored in px against
+    /// `design_width` and rendered as a percentage of the canvas width.
+    Canvas {
+        /// Desktop design width the child frames are authored against (default 1200).
+        design_width: u32,
+        /// On mobile, ignore frames and stack children in a single column.
+        mobile_stack: bool,
+    },
 
     // Basic Typography & Content
     Heading {
