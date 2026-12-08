@@ -179,11 +179,19 @@ function initInspector() {
     host.addEventListener("change", e => {
         const t = e.target;
         if (t.name === "cs-mob") return CS.change(() => { S.canvas.data.mobile_stack = t.value === "stack"; });
+        if (t.name === "cs-wide") return CS.change(() => { if (t.value === "scale") delete S.canvas.styles.max_width; else S.canvas.styles.max_width = CS.W("desktop") + "px"; });
+        if (t.name === "cs-chrome") {
+            const tpl = t.checked ? "" : "canvas";
+            return CS.savePageMeta({ template: tpl }).then(() => { S.template = tpl; CS.toast(t.checked ? "The site header and footer show on this page." : "This page is now only the canvas."); CS.renderInspector(); })
+                .catch(err => { t.checked = !t.checked; CS.toast("Couldn't save: " + err.message); });
+        }
+        if (CS.onInteractionChange(t) || CS.onMotionChange(t) || CS.onExtraChange(t)) return;
         if (t.matches("input, select")) applyField(t);
     });
     host.addEventListener("input", e => {
         // Colour pickers preview live; the change event records history.
         const t = e.target;
+        if (CS.onInteractionInput(t) || CS.onMotionInput(t) || CS.onExtraInput(t) || t.dataset.x !== undefined) return;
         if (t.type !== "color") return;
         const key = t.dataset.s || t.dataset.cv;
         if (t.dataset.cv) S.canvas.styles[key] = t.value; else sel().forEach(n => { n.styles[key] = t.value; });
@@ -193,6 +201,7 @@ function initInspector() {
     host.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) { e.target.blur(); } });
     host.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
+        if (CS.onInteractionClick(b) || CS.onMotionClick(b) || CS.onExtraClick(b)) return;
         if (b.dataset.setS) return CS.change(() => sel().forEach(n => { n.styles[b.dataset.setS] = b.dataset.v; }));
         if (b.dataset.align) return CS.align(b.dataset.align);
         const act = b.dataset.act;

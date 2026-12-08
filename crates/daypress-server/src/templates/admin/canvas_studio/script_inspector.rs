@@ -5,7 +5,7 @@ pub const JS_INSPECTOR: &str = r###"
 (function() {
 "use strict";
 const CS = window.CS, S = CS.state, $ = CS.$, esc = CS.esc;
-const NAMES = { Heading: "Heading", Text: "Text", Image: "Image", Container: "Shape", Button: "Button", Video: "Video" };
+const NAMES = { Heading: "Heading", Text: "Text", Image: "Image", Container: "Shape", Button: "Button", Video: "Video", CustomHtml: "Embed", Map: "Map", Form: "Form", NativeForm: "Form" };
 const DEV = { desktop: "Desktop", tablet: "Tablet", mobile: "Mobile" };
 const I = {
     al: '<svg viewBox="0 0 20 20"><path d="M4 3v14M7 6h9M7 11h5"/></svg>', ac: '<svg viewBox="0 0 20 20"><path d="M10 3v14M5 6h10M7 12h6"/></svg>',
@@ -23,6 +23,7 @@ const color = (key, val, scope) => `<div class="cs-f"><input type="color" data-$
 const sel = (attrs, opts, val) => `<label class="cs-f full"><select ${attrs}>${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
 const sec = (title, body, aside) => `<div class="cs-sec"><div class="cs-sec-title"><span>${title}</span>${aside || ""}</div>${body}</div>`;
 const lab = t => `<label class="cs-label">${t}</label>`;
+CS.ui = { fld, color, sel, sec, lab, num };
 
 function pageInspector() {
     const cv = S.canvas, desk = S.bp === "desktop";
@@ -31,11 +32,22 @@ function pageInspector() {
     html += sec("Artboard",
         `<div class="cs-grid">${fld("W", 'type="number" disabled', CS.W())}${fld("H", `type="number" min="120" data-page="height"${CS.stacked() ? " disabled" : ""}`, h)}</div>
          ${lab("Background")}${color("background_color", CS.raw(cv, "background_color") || "#ffffff", "cv")}
-         ${desk ? lab("Design width") + `<div class="cs-grid">${fld("px", 'type="number" min="320" max="2400" data-page="design_width"', cv.data.design_width || 1200)}</div><p class="cs-note" style="margin-top:6px">Wider screens show the page centred at this width. Smaller screens scale it down.</p>` : ""}`);
+         ${desk ? lab("Design width") + `<div class="cs-grid">${fld("px", 'type="number" min="320" max="2400" data-page="design_width"', cv.data.design_width || 1200)}</div><p class="cs-note" style="margin-top:6px">Everything is laid out at this width, then scaled to the visitor's screen.</p>` : ""}`);
+    if (desk) {
+        const wide = CS.px(cv.styles.max_width), centred = !!wide && wide <= CS.W("desktop");
+        html += sec("On wide screens",
+            `<label class="cs-check"><input type="radio" name="cs-wide" value="scale"${centred ? "" : " checked"}> <span>Fill the window<br><span class="cs-muted">Scales up like the editor shows it, so full width stays full width</span></span></label>
+             <label class="cs-check"><input type="radio" name="cs-wide" value="centre"${centred ? " checked" : ""}> <span>Stay at ${CS.W("desktop")} px, centred<br><span class="cs-muted">The background still reaches the screen edges</span></span></label>`);
+        const chrome = S.template !== "canvas";
+        html += sec("Site header and footer",
+            `<label class="cs-check"><input type="checkbox" name="cs-chrome"${chrome ? " checked" : ""}> Show the site's header and footer</label>
+             <p class="cs-note" style="margin-top:8px">${chrome ? "The live page and preview show them around this canvas, which the editor doesn't. Turn this off for a page that is only the canvas." : "The page is only this canvas, as you see it here."}</p>`);
+    }
     html += sec("Mobile",
         `<label class="cs-check"><input type="radio" name="cs-mob" value="stack"${cv.data.mobile_stack ? " checked" : ""}> <span>Stack automatically<br><span class="cs-muted">One column, in page order</span></span></label>
          <label class="cs-check"><input type="radio" name="cs-mob" value="free"${cv.data.mobile_stack ? "" : " checked"}> <span>Arrange by hand<br><span class="cs-muted">Its own layout, scaled from desktop until you change it</span></span></label>
          <button class="cs-btn block" data-act="auto-mobile">Rebuild mobile layout from desktop</button>`);
+    html += CS.pageMotionSection() + CS.pageInteractionSection();
     if (S.hadOther) html += `<div class="cs-empty">This page also has DayStudio sections. They stay above the artboard on the live page.</div>`;
     return html + `<div class="cs-empty">Add elements with + at the bottom left. Click one to change it, drag to move.</div>`;
 }
@@ -44,7 +56,7 @@ function elementInspector(n) {
     const g = p => CS.get(n, p), r = p => CS.raw(n, p), d = n.data || {}, b = CS.box(n.id) || { x: 0, y: 0, w: 0, h: 0 };
     const textual = ["Heading", "Text", "Button"].includes(n.type), autoH = CS.handlesFor(n).length === 2;
     const stacked = CS.stacked();
-    let html = `<div class="cs-panel-head"><span>${NAMES[n.type] || n.type}</span><span class="cs-badge">${DEV[S.bp]}</span></div>`;
+    let html = `<div class="cs-panel-head"><span>${CS.isLine(n) ? "Line" : NAMES[n.type] || n.type}</span><span class="cs-badge">${DEV[S.bp]}</span></div>`;
     let pos = stacked ? `<p class="cs-note">Mobile is stacking automatically, so position comes from page order.</p>` :
         `<div class="cs-grid">${fld("X", 'type="number" data-frame="x"', num(b.x))}${fld("Y", 'type="number" data-frame="y"', num(b.y))}
          ${fld("W", 'type="number" min="1" data-frame="w"', num(b.w))}${fld("H", `type="number" min="1" data-frame="h"${autoH ? ' disabled title="Text height follows its content"' : ""}`, autoH ? "" : num(b.h), autoH ? ' placeholder="auto"' : "")}
@@ -63,7 +75,7 @@ function elementInspector(n) {
             + `<label class="cs-check"><input type="checkbox" data-d-check="target"${d.target === "_blank" ? " checked" : ""}> Open in a new tab</label>`;
         else body += `<p class="cs-note">Double-click the text on the page to edit it.</p>`;
         if (n.type === "Heading") body += lab("Level") + sel('data-d="level"', [[1, "Heading 1"], [2, "Heading 2"], [3, "Heading 3"], [4, "Heading 4"], [5, "Heading 5"], [6, "Heading 6"]], d.level || 2);
-        body += lab("Font") + sel('data-s="font_family"', CS.FONTS.map(([l, v]) => [v, l]).concat(r("font_family") && !CS.FONTS.some(f => f[1] === r("font_family")) ? [[r("font_family"), "Theme / custom"]] : []), r("font_family") || "");
+        body += lab("Font") + CS.fontSelect(r("font_family") || "");
         body += `<div class="cs-grid" style="margin-top:6px">${sel('data-s="font_weight"', [["300", "Light"], ["400", "Regular"], ["500", "Medium"], ["600", "Semibold"], ["700", "Bold"], ["800", "Extra bold"]], r("font_weight") || "400")}
             ${fld("Size", 'type="number" min="1" data-lpx="font_size"', num(g("font_size")) || "")}
             ${fld("Line", 'type="number" step="0.05" min="0.5" data-s="line_height"', r("line_height") || "")}
@@ -84,12 +96,14 @@ function elementInspector(n) {
     if (n.type === "Video") {
         html += sec("Video", `${lab("YouTube or Vimeo link")}<label class="cs-f full"><input data-d="url" value="${esc(d.url || "")}" placeholder="https://youtube.com/watch?v=…"></label>`);
     }
-    if (n.type === "Container" || n.type === "Button" || n.type === "Image") {
+    if (n.type === "Container") html += CS.shapeSection(n);
+    else if (n.type === "Button" || n.type === "Image") {
         let body = n.type !== "Image" ? lab("Fill") + color("background_color", r("background_color") || "") : "";
         body += `<div class="cs-grid" style="margin-top:6px">${fld("Radius", 'data-s="border_radius" spellcheck="false"', r("border_radius") || "0")}${fld("Border", 'type="number" min="0" data-border="w"', CS.px(r("border_width")) || 0)}</div>`;
         if (CS.px(r("border_width"))) body += lab("Border colour") + color("border_color", r("border_color") || "#16171b");
         html += sec("Appearance", body);
     }
+    html += CS.widgetSection(n) + CS.interactionSections(n) + CS.motionSections(n);
     html += sec("Layer",
         `<div class="cs-grid">${fld("Opacity", 'type="number" min="0" max="100" data-opacity', Math.round((r("opacity") === null ? 1 : Number(r("opacity"))) * 100))}</div>
          <label class="cs-check"><input type="checkbox" data-hide${r("hide_" + S.bp) === true ? " checked" : ""}> Hide on ${DEV[S.bp].toLowerCase()}</label>
@@ -107,12 +121,13 @@ function multiInspector() {
         + (n > 2 ? `<div style="height:6px"></div>` + row([["dh", I.dh, "Distribute horizontally"], ["dv", I.dv, "Distribute vertically"]]) : ""));
     const nodes = CS.selNodes(), one = nodes[0].group && nodes.every(x => x.group === nodes[0].group);
     html += sec("Layer", `<div class="cs-actions">${one ? '<button class="cs-btn" data-act="ungroup" title="⇧⌘G">Ungroup</button>' : '<button class="cs-btn" data-act="group" title="⌘G">Group</button>'}<button class="cs-btn" data-act="duplicate">Duplicate</button><button class="cs-btn" data-act="lock">Lock</button><button class="cs-btn danger" data-act="delete">Delete</button></div>`);
+    html += CS.multiInteraction(nodes);
     return html;
 }
 
 CS.renderInspector = () => {
     const host = $("#cs-inspector");
-    if (host.contains(document.activeElement) && document.activeElement.matches("input:not([type=color]):not([type=checkbox]):not([type=radio])")) {
+    if (host.contains(document.activeElement) && document.activeElement.matches("input:not([type=color]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea")) {
         // Keep the field the user is typing in; refresh the frame numbers only.
         const b = S.sel.length === 1 && CS.box(S.sel[0]);
         if (b) [["x", b.x], ["y", b.y], ["w", b.w], ["h", b.h]].forEach(([k, v]) => {

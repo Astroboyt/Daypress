@@ -41,6 +41,8 @@ function makeEl(n) {
             el.innerHTML = `<div class="cs-ph"><div>${PH_VID}<br>${d.url ? CS.esc(d.url.replace(/^https?:\/\//, "").slice(0, 40)) : "Video: add a YouTube or Vimeo link"}</div></div>`;
             break;
         default:
+            el = CS.extraEl && CS.extraEl(n);
+            if (el) break;
             el = document.createElement("div");
             if (n.type !== "Container") el.innerHTML = `<div class="cs-ph"><div>${CS.esc(n.type)}</div></div>`;
     }

@@ -12,6 +12,7 @@ const ICON = {
 };
 S.description = S.boot.description || "";
 S.password = S.boot.password || "";
+S.template = S.boot.template || "";
 
 // ---------------------------------------------------------------- devices
 const ownCount = bp => S.canvas.children.filter(n => n.styles[bp] && Object.keys(n.styles[bp]).length).length;

@@ -29,7 +29,7 @@ CS.rowLines = () => {
     return out;
 };
 /** Scale layout: the live page grows past its design width up to this many px (0 = off). */
-const scaleLimit = () => { const v = CS.px(S.canvas.styles.max_width); return v && v > CS.W("desktop") ? v : 0; };
+const scaleLimit = () => { const v = CS.px(S.canvas.styles.max_width); return !v ? 3600 : v > CS.W("desktop") ? v : 0; };
 const colWidth = (c, W) => (W - c.left - c.right - (c.cols - 1) * c.gutter) / c.cols;
 
 /** Left and right edge of every column, in board px. */
@@ -115,7 +115,7 @@ function init() {
         else if (b.dataset.dot) CS.setDevice(b.dataset.dot);
         else {
             const on = !scaleLimit();
-            CS.change(() => { if (on) S.canvas.styles.max_width = "3600px"; else delete S.canvas.styles.max_width; });
+            CS.change(() => { if (on) delete S.canvas.styles.max_width; else S.canvas.styles.max_width = CS.W("desktop") + "px"; });
             CS.toast(on ? "The live page now grows with wide screens, up to 3600 px." : "The live page stays at its design width on wide screens.");
             CS.renderGuidesCard();
         }

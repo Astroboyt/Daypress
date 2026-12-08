@@ -67,8 +67,30 @@ pub async fn handle_admin_canvas(
         &post,
         layout.as_deref(),
         pages,
+        studio_forms(&db),
     ))
     .into_response()
+}
+
+/// FormStudio forms for the Form widget: id, title and the fields the editor previews.
+fn studio_forms(db: &Database) -> serde_json::Value {
+    let forms = db.list_forms().unwrap_or_default();
+    serde_json::Value::Array(
+        forms
+            .into_iter()
+            .map(|(f, _)| {
+                let fields: Vec<crate::models::FormFieldSchema> =
+                    serde_json::from_str(&f.schema_json).unwrap_or_default();
+                serde_json::json!({
+                    "id": f.id,
+                    "title": f.title,
+                    "fields": fields.iter().map(|x| serde_json::json!({
+                        "label": x.label, "type": x.field_type, "placeholder": x.placeholder,
+                    })).collect::<Vec<_>>(),
+                })
+            })
+            .collect(),
+    )
 }
 
 /// The canvas pages this user can edit, oldest first, with their layouts for the Pages panel

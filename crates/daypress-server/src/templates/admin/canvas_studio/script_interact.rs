@@ -9,6 +9,7 @@ const SNAP = 6;
 let sess = null;
 
 /** Pointer position in board px. */
+CS.toBoard = e => toBoard(e);
 function toBoard(e) {
     const r = $("#cs-board").getBoundingClientRect();
     return { x: (e.clientX - r.left) / S.zoom, y: (e.clientY - r.top) / S.zoom };

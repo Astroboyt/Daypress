@@ -10,9 +10,12 @@ pub const MARKUP_PANELS: &str = r##"
   <button class="cs-pop-link cs-pop-btnlink" id="cs-menu-keys">Keyboard shortcuts</button>
 </div>
 
-<div class="cs-pop" id="cs-widgets" hidden>
-  <div class="cs-pop-title">Widgets</div>
-    <div class="cs-tiles">
+<div class="cs-pop cs-lib" id="cs-widgets" hidden>
+  <nav class="cs-lib-nav" id="cs-lib-nav" aria-label="Widgets and presets"></nav>
+  <section class="cs-lib-main">
+    <div class="cs-lib-head"><span class="cs-pop-title" id="cs-lib-title">Widgets</span>
+      <label class="cs-lib-search"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13 13 4 4"/></svg><input type="search" id="cs-lib-search" placeholder="Search presets" aria-label="Search presets" spellcheck="false"></label></div>
+    <div class="cs-tiles" id="cs-lib-tiles">
       <button class="cs-tool" draggable="true" data-tool="text" title="Text: click or drag onto the page"><span class="cs-ico ico-text"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#fff"/><path d="M19 18h26M32 18v29" stroke="#111" stroke-width="3.4" fill="none"/></svg></span><span>Text</span></button>
       <button class="cs-tool" draggable="true" data-tool="heading" title="Heading: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="10" fill="#e9e3d4"/><text x="32" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#16171b" stroke="none">Aa</text></svg></span><span>Heading</span></button>
       <button class="cs-tool" draggable="true" data-tool="image" title="Picture: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="9" fill="#3f8f73"/><circle cx="44" cy="20" r="6" fill="#b8e6cf" stroke="none"/><path d="M1 50 22 30l15 15 9-8 17 15v1a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9z" fill="#2c6d56" stroke="none"/></svg></span><span>Picture</span></button>
@@ -21,9 +24,14 @@ pub const MARKUP_PANELS: &str = r##"
       <button class="cs-tool" draggable="true" data-tool="line" title="Line: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><path d="M6 58 58 6" stroke="#8fb7ff" stroke-width="7" stroke-linecap="round" fill="none"/></svg></span><span>Line</span></button>
       <button class="cs-tool" draggable="true" data-tool="video" title="Video: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><path d="M8 7.6c0-3.4 3.7-5.5 6.6-3.8l42.3 24.4a4.4 4.4 0 0 1 0 7.6L14.6 60.2C11.7 61.9 8 59.8 8 56.4z" fill="none" stroke="#3d6ff5" stroke-width="4.4"/></svg></span><span>Video</span></button>
       <button class="cs-tool" draggable="true" data-tool="button" title="Button: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="8" fill="#c7291f" stroke="none"/><circle cx="32" cy="32" r="14" fill="#2b1412" stroke="none"/></svg></span><span>Button</span></button>
+      <button class="cs-tool" draggable="true" data-tool="triangle" title="Triangle: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><path d="M32 6 60 56H4z" fill="#9b7bf0" stroke="none"/></svg></span><span>Triangle</span></button>
+      <button class="cs-tool" draggable="true" data-tool="star" title="Star: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><path d="m32 3 8.6 20.5L62 25.4 45.6 40l5 21.6L32 50.3 13.4 61.6l5-21.6L2 25.4l21.4-1.9z" fill="#f2a33a" stroke="none"/></svg></span><span>Star</span></button>
+      <button class="cs-tool" draggable="true" data-tool="embed" title="Embed code: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="10" fill="#26272b"/><path d="m24 21-11 11 11 11M40 21l11 11-11 11" stroke="#9fe3c1" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Embed</span></button>
+      <button class="cs-tool" draggable="true" data-tool="map" title="Map: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="10" fill="#d6ead9"/><path d="M32 52S18 37.6 18 28a14 14 0 0 1 28 0c0 9.6-14 24-14 24z" fill="#e2483d" stroke="none"/><circle cx="32" cy="28" r="5" fill="#fff" stroke="none"/></svg></span><span>Map</span></button>
+      <button class="cs-tool" draggable="true" data-tool="form" title="Form: click or drag onto the page"><span class="cs-ico"><svg viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="10" fill="#eef1fb"/><rect x="12" y="14" width="40" height="9" rx="2" fill="#fff" stroke="#9aa6d8" stroke-width="2"/><rect x="12" y="28" width="40" height="9" rx="2" fill="#fff" stroke="#9aa6d8" stroke-width="2"/><rect x="12" y="42" width="20" height="9" rx="4.5" fill="#3d5afe" stroke="none"/></svg></span><span>Form</span></button>
     </div>
-  <div class="cs-presets-head"><span class="cs-pop-title">Presets</span><span class="cs-muted">Ready-made pieces, placed as a group</span></div>
-  <div id="cs-presets"></div>
+    <div id="cs-presets" hidden></div>
+  </section>
 </div>
 
 <aside class="cs-pop cs-pop-panel" id="cs-layers" hidden>

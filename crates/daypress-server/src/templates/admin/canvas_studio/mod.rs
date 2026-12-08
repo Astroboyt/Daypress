@@ -10,14 +10,18 @@ mod markup_panels;
 mod script_blocks;
 mod script_core;
 mod script_dock;
+mod script_extras;
 mod script_guides;
 mod script_help;
 mod script_inspector;
 mod script_interact;
+mod script_interactions;
 mod script_keys;
 mod script_layers;
+mod script_motion;
 mod script_notes;
 mod script_pages;
+mod script_preset_lib;
 mod script_presets;
 mod script_preview;
 mod script_project;
@@ -26,6 +30,7 @@ mod script_toolbar;
 mod script_tools;
 mod start;
 mod styles;
+mod styles_extras;
 mod styles_light;
 mod styles_more;
 mod styles_panels;
@@ -85,6 +90,7 @@ pub fn render_canvas_studio(
     post: &DaypressPostResponse,
     layout_json: Option<&str>,
     pages: serde_json::Value,
+    forms: serde_json::Value,
 ) -> String {
     let layout = layout_json
         .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
@@ -101,9 +107,13 @@ pub fn render_canvas_studio(
         "author": crate::auth::current_admin().map(|a| if a.display_name.trim().is_empty() { a.username } else { a.display_name }).unwrap_or_default(),
         "description": post.seo_description,
         "password": post.password,
+        "template": post.template,
         "siteUrl": settings.url,
         "layout": layout,
         "pages": pages,
+        "forms": forms,
+        "googleFonts": daypress_ast::render::css::GOOGLE_FONT_FAMILIES,
+        "transitions": daypress_ast::render::canvas::CANVAS_TRANSITIONS,
     });
     let scripts = [
         script_core::JS_CORE,
@@ -111,12 +121,16 @@ pub fn render_canvas_studio(
         script_interact::JS_INTERACT,
         script_inspector::JS_INSPECTOR,
         script_tools::JS_TOOLS,
+        script_extras::JS_EXTRAS,
+        script_motion::JS_MOTION,
+        script_interactions::JS_INTERACTIONS,
         script_dock::JS_DOCK,
         script_toolbar::JS_TOOLBAR,
         script_project::JS_PROJECT,
         script_layers::JS_LAYERS,
         script_pages::JS_PAGES,
         script_guides::JS_GUIDES,
+        script_preset_lib::JS_PRESET_LIB,
         script_presets::JS_PRESETS,
         script_notes::JS_NOTES,
         script_preview::JS_PREVIEW,
@@ -134,7 +148,7 @@ pub fn render_canvas_studio(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · Canvas Studio · {site}</title>
-<style>{css}{css_panels}{css_light}{css_more}{css_preview}{css_toolbar}</style>
+<style>{css}{css_panels}{css_light}{css_more}{css_preview}{css_toolbar}{css_extras}{css_skins}</style>
 </head>
 <body>
 {markup}{panels}
@@ -148,6 +162,8 @@ pub fn render_canvas_studio(
         css_more = styles_more::CSS_MORE,
         css_preview = styles_preview::CSS_PREVIEW,
         css_toolbar = styles_toolbar::CSS_TOOLBAR,
+        css_extras = styles_extras::CSS_EXTRAS,
+        css_skins = daypress_ast::render::canvas::FORM_SKIN_CSS,
         markup = markup::MARKUP,
         panels = markup_panels::MARKUP_PANELS,
         boot = script_json(&boot),

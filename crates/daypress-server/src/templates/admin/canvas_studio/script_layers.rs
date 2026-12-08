@@ -36,13 +36,16 @@ CS.ungroup = () => {
 const groupLabel = (gid, i) => groupNames()[gid] || "Group";
 
 // ---------------------------------------------------------------- names and icons
+CS.layerName = n => layerName(n);
 function layerName(n) {
     if (n.name) return n.name;
     const d = n.data || {};
     if (n.type === "Heading" || n.type === "Button") return d.text || n.type;
     if (n.type === "Text") return (d.content_html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim().slice(0, 40) || "Text";
     if (n.type === "Image") return d.alt || "Picture";
-    if (n.type === "Container") return n.styles.border_radius === "50%" ? "Circle" : (CS.px(n.styles.height) || 9) <= 4 ? "Line" : "Rectangle";
+    if (n.type === "Container") return CS.isLine && CS.isLine(n) ? "Line" : n.shape && n.shape !== "rect" ? n.shape.charAt(0).toUpperCase() + n.shape.slice(1) : n.styles.border_radius === "50%" ? "Circle" : "Rectangle";
+    if (n.type === "CustomHtml") return "Embed";
+    if (n.type === "Form" || n.type === "NativeForm") return "Form";
     return n.type;
 }
 function icon(n) {
@@ -56,6 +59,9 @@ function icon(n) {
         }
         case "Button": return `<i class="li li-btn" style="background:${fill}"><b></b></i>`;
         case "Video": return '<i class="li li-vid"><svg viewBox="0 0 36 36"><path d="M11 8.5v19l16-9.5z"/></svg></i>';
+        case "CustomHtml": return '<i class="li li-vid"><svg viewBox="0 0 36 36"><path d="m14 12-6 6 6 6M22 12l6 6-6 6"/></svg></i>';
+        case "Map": return '<i class="li li-vid"><svg viewBox="0 0 36 36"><path d="M18 28s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="18" cy="16" r="2.5"/></svg></i>';
+        case "Form": case "NativeForm": return '<i class="li li-vid"><svg viewBox="0 0 36 36"><path d="M10 11h16M10 18h16M10 25h9"/></svg></i>';
         default:
             if (st.border_radius === "50%") return `<i class="li li-shape is-round"><b style="background:${fill}"></b></i>`;
             if ((CS.px(st.height) || 9) <= 4) return `<i class="li li-shape"><svg viewBox="0 0 36 36"><path d="M8 28 28 8" style="stroke:${fill}"/></svg></i>`;
