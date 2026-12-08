@@ -84,12 +84,13 @@ pub(crate) fn render_layout(args: &RenderArgs) -> Option<String> {
         NodeKind::Canvas { .. } => {
             let tag = resolve_semantic_tag(node.styles.html_tag.as_deref(), "div");
             Some(format!(
-                "<{tag} id=\"{}\" class=\"{}\"{} style=\"container-type: inline-size; {}\">\n{}\n</{tag}>",
+                "<{tag} id=\"{}\" class=\"{}\"{} style=\"container-type: inline-size; {}\">\n{}\n</{tag}>\n{}",
                 escape_attr(&node.id),
                 escape_attr(&with_extra_classes("dp-canvas", extra_cls)),
                 data_attrs,
                 css.trim(),
-                inner_html
+                inner_html,
+                crate::render::canvas::canvas_extras(node)
             ))
         }
         NodeKind::Column => {

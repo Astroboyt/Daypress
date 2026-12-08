@@ -42,6 +42,8 @@ pub(crate) enum NodeKindRepr {
         design_width: u32,
         #[serde(default)]
         mobile_stack: bool,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        transition: String,
     },
     Heading {
         #[serde(default)]

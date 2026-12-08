@@ -32,6 +32,10 @@ pub enum NodeKind {
         design_width: u32,
         /// On mobile, ignore frames and stack children in a single column.
         mobile_stack: bool,
+        /// How the page animates in when a visitor arrives from another page that also has a
+        /// transition (`fade`, `slide-up`, `slide-left`, `zoom`, `wipe`; empty for none). Uses
+        /// cross-document View Transitions, so browsers without them simply navigate.
+        transition: String,
     },
 
     // Basic Typography & Content
